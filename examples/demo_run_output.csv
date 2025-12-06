@@ -1,0 +1,7 @@
+iteration,smiles,qed,status,operation,params,reasoning
+0,c1ccccc1,0.3448275862068966,initial,,,
+1,Cc1ccccc1,0.40816326530612246,improved,add_atom,"{'atom': 'C', 'neighbor_idx': 0, 'bond_type': 'SINGLE'}",添加甲基以改善药物相似性
+2,CCc1ccccc1,0.4285714285714286,improved,add_atom,"{'atom': 'C', 'neighbor_idx': 0, 'bond_type': 'SINGLE'}",继续添加碳链以增加脂溶性
+3,CCc1ccccc1O,0.5833333333333334,improved,add_atom,"{'atom': 'O', 'neighbor_idx': 6, 'bond_type': 'SINGLE'}",添加羟基以增加氢键供体
+4,CCc1ccccc1ON,0.5384615384615385,worse,add_atom,"{'atom': 'N', 'neighbor_idx': 7, 'bond_type': 'SINGLE'}",添加氮原子以增加氢键受体
+5,CCc1ccccc1O,0.5833333333333334,improved,remove_atom,{'atom_idx': 8},移除不利原子

@@ -1,0 +1,23 @@
+# 示例初始SMILES字符串
+# 每行一个SMILES，可用于测试优化
+
+# 阿司匹林
+CC(=O)Oc1ccccc1C(=O)O
+
+# 咖啡因
+CN1C=NC2=C1C(=O)N(C(=O)N2C)C
+
+# 苯
+c1ccccc1
+
+# 乙醇
+CCO
+
+# 葡萄糖
+C(C1C(C(C(C(O1)O)O)O)O)O
+
+# 尼古丁
+CN1CCCC1c2cccnc2
+
+# 多巴胺
+NCCc1ccc(O)c(O)c1
