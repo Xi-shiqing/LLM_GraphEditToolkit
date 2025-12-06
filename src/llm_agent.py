@@ -2,6 +2,7 @@
 
 import os
 import time
+import requests
 from typing import Dict, Any, Optional
 import logging
 
@@ -21,52 +22,48 @@ class LLMAgent:
             retry_delay: 重试延迟（秒）
         """
         self.model = model
-        self.api_key = api_key or os.getenv("OPENAI_API_KEY")
         self.max_retries = max_retries
         self.retry_delay = retry_delay
         
-        # 根据模型选择客户端
-        if "gpt" in model.lower():
-            self._init_openai_client()
-        elif "claude" in model.lower():
-            self._init_anthropic_client()
+        # 检查是否使用 Azure OpenAI（使用 requests 直接调用）
+        azure_endpoint = os.getenv("AZURE_OPENAI_ENDPOINT")
+        azure_key = os.getenv("AZURE_OPENAI_KEY")
+        deployment = os.getenv("AZURE_OPENAI_DEPLOYMENT")
+        api_version = os.getenv("AZURE_OPENAI_API_VERSION")
+        
+        if azure_endpoint and azure_key and deployment:
+            # 使用 Azure OpenAI - 按照导师的方式调用
+            self.api_url = f"{azure_endpoint}/openai/deployments/{deployment}/chat/completions?api-version={api_version}"
+            self.api_key = azure_key
+            self.provider = "azure_requests"
+            logger.info(f"使用 Azure OpenAI (requests方式)")
+            logger.info(f"URL: {self.api_url}")
         else:
-            raise ValueError(f"不支持的模型: {model}")
-    
-    def _init_openai_client(self):
-        """初始化OpenAI客户端"""
-        try:
-            from openai import OpenAI
-            self.client = OpenAI(api_key=self.api_key)
+            # 使用标准 OpenAI
+            self.api_key = api_key or os.getenv("OPENAI_API_KEY")
+            self.api_url = "https://api.openai.com/v1/chat/completions"
             self.provider = "openai"
-        except ImportError:
-            raise ImportError("请安装openai包: pip install openai")
+            logger.info(f"使用标准 OpenAI API")
     
-    def _init_anthropic_client(self):
-        """初始化Anthropic客户端"""
-        try:
-            from anthropic import Anthropic
-            self.client = Anthropic(api_key=self.api_key or os.getenv("ANTHROPIC_API_KEY"))
-            self.provider = "anthropic"
-        except ImportError:
-            raise ImportError("请安装anthropic包: pip install anthropic")
-    
-    def generate(self, system_prompt: str, user_prompt: str) -> str:
+    def generate(self, system_prompt: str, user_prompt: str, temperature: float = 0.7) -> str:
         """生成LLM响应
         
         Args:
             system_prompt: 系统提示
             user_prompt: 用户提示
+            temperature: 温度参数
             
         Returns:
             LLM生成的文本
         """
+        messages = [
+            {"role": "system", "content": system_prompt},
+            {"role": "user", "content": user_prompt}
+        ]
+        
         for attempt in range(self.max_retries):
             try:
-                if self.provider == "openai":
-                    return self._generate_openai(system_prompt, user_prompt)
-                elif self.provider == "anthropic":
-                    return self._generate_anthropic(system_prompt, user_prompt)
+                return self._call_api(messages, temperature)
             except Exception as e:
                 logger.warning(f"尝试 {attempt + 1}/{self.max_retries} 失败: {e}")
                 if attempt < self.max_retries - 1:
@@ -74,30 +71,58 @@ class LLMAgent:
                 else:
                     raise
     
-    def _generate_openai(self, system_prompt: str, user_prompt: str) -> str:
-        """使用OpenAI API生成"""
-        response = self.client.chat.completions.create(
-            model=self.model,
-            messages=[
-                {"role": "system", "content": system_prompt},
-                {"role": "user", "content": user_prompt}
-            ],
-            temperature=0.7,
-            max_tokens=1000
-        )
-        return response.choices[0].message.content
-    
-    def _generate_anthropic(self, system_prompt: str, user_prompt: str) -> str:
-        """使用Anthropic API生成"""
-        response = self.client.messages.create(
-            model=self.model,
-            max_tokens=1000,
-            system=system_prompt,
-            messages=[
-                {"role": "user", "content": user_prompt}
-            ]
-        )
-        return response.content[0].text
+    def _call_api(self, messages: list, temperature: float) -> str:
+        """调用API - 按照导师提供的方式"""
+        headers = {
+            'api-key': self.api_key,
+            'Content-Type': 'application/json'
+        }
+        
+        payload = {
+            "messages": messages,
+            "temperature": temperature,
+            "max_tokens": 1000,
+            "n": 1
+        }
+        
+        # 使用代理（如果环境变量中有设置）
+        proxies = {}
+        http_proxy = os.getenv("HTTP_PROXY")
+        https_proxy = os.getenv("HTTPS_PROXY")
+        if http_proxy:
+            proxies['http'] = http_proxy
+        if https_proxy:
+            proxies['https'] = https_proxy
+        
+        try:
+            response = requests.post(
+                self.api_url, 
+                json=payload, 
+                headers=headers, 
+                timeout=180,
+                proxies=proxies if proxies else None
+            )
+            
+            if response.status_code == 200:
+                response_data = response.json()
+                content = response_data['choices'][0]['message']['content']
+                
+                # 记录 token 使用情况
+                if "usage" in response_data:
+                    usage = response_data["usage"]
+                    logger.info(f"Tokens - prompt: {usage.get('prompt_tokens', 0)}, "
+                              f"completion: {usage.get('completion_tokens', 0)}, "
+                              f"total: {usage.get('total_tokens', 0)}")
+                
+                return content
+            else:
+                error_msg = f"API调用失败 (状态码: {response.status_code}): {response.text}"
+                logger.error(error_msg)
+                raise Exception(error_msg)
+                
+        except requests.exceptions.RequestException as e:
+            logger.error(f"请求异常: {e}")
+            raise
     
     def generate_edit_suggestion(self, smiles: str, properties: Dict[str, float],
                                 target: str) -> Dict[str, Any]:

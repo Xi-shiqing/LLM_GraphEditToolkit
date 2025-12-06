@@ -1,6 +1,8 @@
 """主程序：启动优化循环"""
 
 import argparse
+from dotenv import load_dotenv
+load_dotenv()  # 加载环境变量
 import logging
 from pathlib import Path
 from .llm_agent import LLMAgent

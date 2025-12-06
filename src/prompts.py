@@ -30,7 +30,9 @@ USER_PROMPT_TEMPLATE = """
 
 def create_user_prompt(smiles: str, properties: Dict[str, float], target: str) -> str:
     """创建用户提示"""
-    properties_str = ", ".join([f"{k}: {v:.3f}" for k, v in properties.items()])
+    # 过滤掉 None 值
+    valid_properties = {k: v for k, v in properties.items() if v is not None}
+    properties_str = ", ".join([f"{k}: {v:.3f}" for k, v in valid_properties.items()])
     return USER_PROMPT_TEMPLATE.format(
         smiles=smiles,
         properties=properties_str,

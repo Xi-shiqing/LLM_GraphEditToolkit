@@ -1,7 +1,12 @@
 iteration,smiles,qed,status,operation,params,reasoning
-0,c1ccccc1,0.3448275862068966,initial,,,
-1,Cc1ccccc1,0.40816326530612246,improved,add_atom,"{'atom': 'C', 'neighbor_idx': 0, 'bond_type': 'SINGLE'}",添加甲基以改善药物相似性
-2,CCc1ccccc1,0.4285714285714286,improved,add_atom,"{'atom': 'C', 'neighbor_idx': 0, 'bond_type': 'SINGLE'}",继续添加碳链以增加脂溶性
-3,CCc1ccccc1O,0.5833333333333334,improved,add_atom,"{'atom': 'O', 'neighbor_idx': 6, 'bond_type': 'SINGLE'}",添加羟基以增加氢键供体
-4,CCc1ccccc1ON,0.5384615384615385,worse,add_atom,"{'atom': 'N', 'neighbor_idx': 7, 'bond_type': 'SINGLE'}",添加氮原子以增加氢键受体
-5,CCc1ccccc1O,0.5833333333333334,improved,remove_atom,{'atom_idx': 8},移除不利原子
+0,CCO,0.4068079656553945,initial,,,
+1,C.CCO,0.43618582855662014,improved,add_atom,"{'atom': 'C', 'position': 2}",添加一个碳原子以增加分子量，从而可能提高QED值
+2,C.CCO,0.43618582855662014,failed,add_bond,"{'atom1': 0, 'atom2': 1, 'bond_type': 'single'}",添加一个单键连接到氧原子，以增加分子的极性，从而提高QED值
+3,C.CCO.O,0.43049697218850963,worse,add_atom,"{'atom': 'O', 'position': 2}",添加氧原子以提高分子的极性，可能改善QED值
+4,C.C.CCO.O,0.467277424306263,improved,add_atom,"{'atom': 'C', 'position': 2}",添加碳原子以增加分子的复杂性，这可能提高QED值。
+5,C.C.CCO.O,0.467277424306263,failed,add_bond,"{'atom1': 2, 'atom2': 3, 'bond_type': 'single'}",添加一个单键连接两个碳原子，以增加分子的结构复杂性，从而提高qed值。
+6,C.C.CCO.O,0.467277424306263,failed,add_bond,"{'atom1': 3, 'atom2': 4, 'bond_type': 'single'}",添加化学键以连接羟基（-OH）和碳链，可能提高分子的极性和生物相容性，从而提升QED值
+7,C.C.C.CCO.O,0.50061502616262,improved,add_atom,"{'atom': 'C', 'position': 4}",添加一个碳原子以增加分子量，从而提高QED值。
+8,C.C.C.CCO.O,0.50061502616262,failed,add_bond,"{'bond_type': 'single', 'atom1': 4, 'atom2': 5}",添加一个单键连接到氧原子，以增加分子的极性和可溶性，从而可能提高QED值。
+9,C.C.C.CCO.O.O,0.5008175154372276,improved,add_atom,"{'atom': 'O', 'position': 5}",添加氧原子可以提高极性，有助于改善分子的水溶性和QED值
+10,C.C.C.CCO.O.O.O,0.48664781443006827,worse,add_atom,"{'atom': 'O', 'position': 5}",添加氧原子以增加分子极性，从而提高QED值
