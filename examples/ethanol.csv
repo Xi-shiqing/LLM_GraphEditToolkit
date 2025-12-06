@@ -1,0 +1,12 @@
+iteration,smiles,qed,status,operation,params,reasoning
+0,CCO,0.4068079656553945,initial,,,
+1,CC(C)O,0.42840479403162834,improved,add_atom,"{'atom': 'C', 'position': 1}",添加一个碳原子可以增加分子的复杂性，可能会提高QED值，同时增加分子量和增加旋转键数量
+2,CC(C)OO,0.37088565319680467,worse,add_atom,"{'atom': 'O', 'position': 3}",添加一个氧原子可以提升分子的极性，可能会提高QED值
+3,CC(C)OO,0.37088565319680467,failed,add_atom,"{'atom': 'O', 'position': 3}",添加氧原子可以增加分子的极性，从而提高QED值，改善分子的药物相似性
+4,CC(C)OO,0.37088565319680467,failed,add_bond,"{'atom1': 0, 'atom2': 3, 'bond_type': 'single'}",添加一个单键连接羟基和碳链，以增强分子的极性，可能提高QED值
+5,CC(C)(C)OO,0.358314288046213,worse,add_atom,"{'atom': 'C', 'position': 1}",添加一个碳原子以增加分子量，从而可能提高QED值。
+6,CC(C)(C)OO,0.358314288046213,failed,add_atom,"{'atom': 'O', 'position': 4}",添加一个氧原子可以增加极性，从而可能提高QED值。
+7,CC1(OO)CC1,0.38287899128772906,worse,add_bond,"{'atom1': 0, 'atom2': 3, 'bond_type': 'single'}",添加一个单键连接碳原子与氧原子，以提高分子的极性，从而可能提高QED值。
+8,CC1(OO)CC1,0.38287899128772906,failed,add_bond,"{'position1': 2, 'position2': 3, 'bond_type': 'double'}",通过在环中添加双键来增加分子的平面性和稳定性，从而可能提高QED值。
+9,CC1(OO)CC1,0.38287899128772906,failed,remove_atom,"{'atom': 'O', 'position': 2}",删除一个氧原子以增加QED值，同时降低分子极性
+10,CC1(OO)CC1,0.38287899128772906,failed,add_bond,"{'atom1': 0, 'atom2': 2, 'bond_type': 'double'}",通过在环结构中添加双键来增加分子的刚性，可能有助于提高分子的QED值。
